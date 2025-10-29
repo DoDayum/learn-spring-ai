@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Flux;
 
 @RestController
-@RequestMapping("/ai")
+@RequestMapping("/chat")
 public class ChatController {
 
     @Resource
@@ -18,7 +18,7 @@ public class ChatController {
     /**
      * 阻塞调用
      */
-    @GetMapping("/chat/call")
+    @GetMapping("/call")
     public String chatCall(@RequestParam("prompt") String prompt) {
         return client
                 .prompt() // 提示词
@@ -31,7 +31,7 @@ public class ChatController {
      * 流式调用
      * <br>默认没有编码
      */
-    @GetMapping(value = "/chat/stream",produces = "text/html;charset=utf-8")
+    @GetMapping(value = "/stream",produces = "text/html;charset=utf-8")
     public Flux<String> chatStream(@RequestParam("prompt") String prompt) {
         return client
                 .prompt() // 提示词

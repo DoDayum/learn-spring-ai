@@ -4,3 +4,9 @@ spring:
       base-url: http://localhost:11434
       chat:
         model: qwen:1.8b
+
+logging:
+  level:
+    org:
+      springframework.ai.chat.client.advisor: debug # 环绕增强的日志
+      com.dodayum: debug
