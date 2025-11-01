@@ -2,14 +2,13 @@ package com.dodayum.controller;
 
 import jakarta.annotation.Resource;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.ai.chat.client.advisor.AbstractChatMemoryAdvisor;
+import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 
+
 @RestController
-@RequestMapping("/chat")
+@RequestMapping("/ai")
 public class ChatController {
 
     @Resource
@@ -18,7 +17,7 @@ public class ChatController {
     /**
      * 阻塞调用
      */
-    @GetMapping("/call")
+    @GetMapping("/chat/call")
     public String chatCall(@RequestParam("prompt") String prompt) {
         return client
                 .prompt() // 提示词
@@ -29,15 +28,17 @@ public class ChatController {
 
     /**
      * 流式调用
-     * <br>默认没有编码
+     * <br>默认没有编码1761831273096 1761831322233
      */
-    @GetMapping(value = "/stream",produces = "text/html;charset=utf-8")
-    public Flux<String> chatStream(@RequestParam("prompt") String prompt) {
+    @RequestMapping(value = "/chat", produces = "text/html;charset=utf-8")
+    public Flux<String> chat(@RequestParam("prompt") String prompt, @RequestParam(value = "chatId",required = false) String chatId) {
         return client
                 .prompt() // 提示词
                 .user(prompt) // 用户提示词
+                .advisors(advisorSpec -> advisorSpec.param(AbstractChatMemoryAdvisor.CHAT_MEMORY_CONVERSATION_ID_KEY, chatId)) // 用户会话记忆
                 .stream() // 阻塞调用
                 .content();
     }
+
 
 }
