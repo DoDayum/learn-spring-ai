@@ -12,6 +12,11 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class CommonConfiguration {
 
+    /**
+     * 自定义存储方案
+     *
+     * @return {@link ChatMemory} 这是个接口，可以进行自定义
+     */
     @Bean
     public ChatMemory chatMemory() {
         return new InMemoryChatMemory();

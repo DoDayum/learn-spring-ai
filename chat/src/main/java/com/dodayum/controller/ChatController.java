@@ -1,5 +1,6 @@
 package com.dodayum.controller;
 
+import com.dodayum.repository.ChatHistoryRepository;
 import jakarta.annotation.Resource;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.AbstractChatMemoryAdvisor;
@@ -13,6 +14,9 @@ public class ChatController {
 
     @Resource
     private ChatClient client;
+
+    @Resource
+    private ChatHistoryRepository chatHistoryRepository;
 
     /**
      * 阻塞调用
@@ -28,10 +32,15 @@ public class ChatController {
 
     /**
      * 流式调用
-     * <br>默认没有编码1761831273096 1761831322233
+     * <br>默认没有编码
      */
     @RequestMapping(value = "/chat", produces = "text/html;charset=utf-8")
     public Flux<String> chat(@RequestParam("prompt") String prompt, @RequestParam(value = "chatId",required = false) String chatId) {
+
+        // 保存会话id
+        chatHistoryRepository.save("chat",chatId);
+
+        // 请求
         return client
                 .prompt() // 提示词
                 .user(prompt) // 用户提示词
