@@ -7,7 +7,9 @@ import org.springframework.ai.chat.client.advisor.AbstractChatMemoryAdvisor;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 
-
+/**
+ * 01- 常规对话
+ */
 @RestController
 @RequestMapping("/ai")
 public class ChatController {

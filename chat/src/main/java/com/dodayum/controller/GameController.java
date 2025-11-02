@@ -9,6 +9,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Flux;
 
+/**
+ * 02-提示词项目
+ * <br>其实和常规对话一样
+ */
 @RestController
 @RequestMapping("/ai")
 public class GameController {
