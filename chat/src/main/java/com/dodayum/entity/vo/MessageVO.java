@@ -24,7 +24,7 @@ public class MessageVO {
                 this.role = "system";
                 break;
             case TOOL:
-                this.role = "function";
+                this.role = "tool";
                 break;
             default:
                 this.role = "unknown";
