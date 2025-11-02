@@ -12,7 +12,7 @@ import reactor.core.publisher.Flux;
 @RequestMapping("/ai")
 public class ChatController {
 
-    @Resource
+    @Resource(name = "chatClient")
     private ChatClient client;
 
     @Resource

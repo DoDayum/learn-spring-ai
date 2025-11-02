@@ -4,6 +4,12 @@ spring:
       base-url: http://localhost:11434
       chat:
         model: qwen:1.8b
+    openai:
+      base-url: https://dashscope.aliyuncs.com/compatible-mode
+      api-key: ${OPENAI_API_KEY}
+      chat:
+        options:
+          model: qwen3-max
 
 logging:
   level:
