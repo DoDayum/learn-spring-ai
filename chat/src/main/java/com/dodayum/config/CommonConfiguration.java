@@ -41,7 +41,7 @@ public class CommonConfiguration {
     }
 
     /**
-     * 哄哄机器人
+     * 哄哄机器人（提示词功能）
      * 用的千问，但用的是openApi接口
      */
     @Bean(name = "gameChatClient")
