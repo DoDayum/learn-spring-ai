@@ -7,6 +7,7 @@ import org.springframework.ai.chat.client.advisor.AbstractChatMemoryAdvisor;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import reactor.core.publisher.Flux;
 
 /**
  * 03- 客服对话
@@ -28,7 +29,7 @@ public class CustomerServiceController {
      * <br>默认没有编码
      */
     @RequestMapping(value = "/service", produces = "text/html;charset=utf-8")
-    public String service(@RequestParam("prompt") String prompt, @RequestParam(value = "chatId",required = false) String chatId) {
+    public Flux<String> service(@RequestParam("prompt") String prompt, @RequestParam(value = "chatId",required = false) String chatId) {
 
         // 保存会话id
         chatHistoryRepository.save("service",chatId);
@@ -38,7 +39,7 @@ public class CustomerServiceController {
                 .prompt() // 提示词
                 .user(prompt) // 用户提示词
                 .advisors(advisorSpec -> advisorSpec.param(AbstractChatMemoryAdvisor.CHAT_MEMORY_CONVERSATION_ID_KEY, chatId)) // 用户会话记忆
-                .call() // 阻塞调用
+                .stream() // 阻塞调用
                 .content();
     }
 
