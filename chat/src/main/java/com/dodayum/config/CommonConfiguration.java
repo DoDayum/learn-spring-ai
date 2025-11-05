@@ -1,6 +1,7 @@
 package com.dodayum.config;
 
 import com.dodayum.constants.SystemConstants;
+import com.dodayum.tools.CourseTools;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
@@ -53,6 +54,23 @@ public class CommonConfiguration {
                         new SimpleLoggerAdvisor(),// 配置日志advisor
                         new MessageChatMemoryAdvisor(chatMemory) // 会话记忆
                 )
+                .build();
+    }
+
+    /**
+     * 客服
+     * 用了工具类，用functions
+     */
+    @Bean(name = "serviceChatClient")
+    public ChatClient serviceChatClient(OpenAiChatModel model, ChatMemory chatMemory, CourseTools courseTools) {
+        return ChatClient
+                .builder(model)
+                .defaultSystem(SystemConstants.SERVICE_SYSTEM_PROMPT) // 设置提示词
+                .defaultAdvisors(
+                        new SimpleLoggerAdvisor(),// 配置日志advisor
+                        new MessageChatMemoryAdvisor(chatMemory) // 会话记忆
+                )
+                .defaultTools(courseTools)
                 .build();
     }
 
