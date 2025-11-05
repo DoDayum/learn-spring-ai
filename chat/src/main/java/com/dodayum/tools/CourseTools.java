@@ -48,14 +48,7 @@ public class CourseTools {
             }
         }
 
-        List<Course> list = null;
-        try {
-//            list = courseService.list(queryWrapper);
-            list = queryWrapper.list();
-        } catch (Exception e) {
-            log.error(e.getMessage(),e);
-        }
-        return list;
+        return queryWrapper.list();
     }
 
     @Tool(description = "查询所有学校")
