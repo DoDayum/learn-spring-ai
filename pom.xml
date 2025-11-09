@@ -10,6 +10,7 @@
     <packaging>pom</packaging>
     <modules>
         <module>demo</module>
+        <module>learn_spring_ai_alibaba</module>
     </modules>
 
     <properties>
