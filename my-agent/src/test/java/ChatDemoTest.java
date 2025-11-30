@@ -2,6 +2,7 @@ import com.dodayum.MyAgentApplication;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest(classes = MyAgentApplication.class)
@@ -12,7 +13,19 @@ public class ChatDemoTest {
 
     @Test
     public void test() {
-        String response = chatClient.prompt().user("介绍一下你自己").call().content();
+        String demoChatId = "default";
+        String response;
+
+        response =
+                chatClient.prompt().user("我给你起个名字，你叫小明")
+                        .advisors(advisorSpec -> advisorSpec.param(ChatMemory.CONVERSATION_ID, demoChatId)) // 用户会话记忆
+                        .call().content();
+        System.out.println(response);
+
+        response =
+                chatClient.prompt().user("我之前给你起了名字，你叫什么名字")
+                        .advisors(advisorSpec -> advisorSpec.param(ChatMemory.CONVERSATION_ID, demoChatId)) // 用户会话记忆
+                        .call().content();
         System.out.println(response);
     }
 
