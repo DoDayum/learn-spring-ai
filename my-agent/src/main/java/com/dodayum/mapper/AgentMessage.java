@@ -15,13 +15,20 @@ public class AgentMessage {
 
     @TableId(type = IdType.AUTO)
     private Integer id;
+    /**
+     * 会话id
+     */
     private String conversationId;
-    private String userId; // 用户ID，支持多用户场景
-    private String messageType; // 消息类型：user, system, assistant
-    private String content; // 消息内容
-    private String source; // 消息来源：web, mobile, api等
-    private String status; // 消息状态：sent, read, processed
-    private Date createdTime; // 创建时间
-    private Date updatedTime; // 更新时间
-
+    /**
+     * 会话类型
+     */
+    private String messageType;
+    /**
+     * 会话内容
+     */
+    private String content;
+    /**
+     * 创建时间
+     */
+    private Date createdTime;
 }
