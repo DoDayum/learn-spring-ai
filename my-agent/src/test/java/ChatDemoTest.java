@@ -19,7 +19,7 @@ public class ChatDemoTest {
         String response;
 
         response =
-                chatClient.prompt().user("我给你起个名字，你叫小明")
+                chatClient.prompt().user("我给你起个名字，你叫DoDayumqweqweqweqwe")
                         .advisors(advisorSpec -> advisorSpec.param(ChatMemory.CONVERSATION_ID, demoChatId)) // 用户会话记忆
                         .call().content();
         log.info(response);

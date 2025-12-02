@@ -1,6 +1,6 @@
 package com.dodayum.service.impl;
 
-import com.alibaba.fastjson2.JSON;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.dodayum.mapper.AgentMessage;
 import com.dodayum.mapper.AgentMessageMapper;
@@ -10,6 +10,8 @@ import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.messages.*;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.ObjectUtils;
 
 import java.util.*;
 
@@ -20,39 +22,53 @@ public class AgentMessageServiceImpl extends ServiceImpl<AgentMessageMapper, Age
     @Resource
     private AgentMessageMapper agentMessageMapper;
 
-    Map<String,List<Message>> map=new HashMap<>();
-
     @Override
     public List<Message> getByConversationId(String conversationId) {
-        return map.getOrDefault(conversationId, new ArrayList<>());
+        LambdaQueryWrapper<AgentMessage> queryWrapper = new LambdaQueryWrapper<AgentMessage>()
+                .eq(AgentMessage::getConversationId, conversationId)
+                .orderByAsc(AgentMessage::getCreatedTime);
+        List<AgentMessage> agentMessages = agentMessageMapper.selectList(queryWrapper);
+
+        List<Message> response=new ArrayList<>();
+        for (AgentMessage agentMessage : agentMessages) {
+            Message responseData = null;
+            if (agentMessage.getMessageType().equals(MessageType.USER.getValue())){
+                responseData = new UserMessage(agentMessage.getContent());
+            }
+            if (agentMessage.getMessageType().equals(MessageType.ASSISTANT.getValue())){
+                responseData = new AssistantMessage(agentMessage.getContent());
+            }
+            if (agentMessage.getMessageType().equals(MessageType.SYSTEM.getValue())){
+                responseData = new SystemMessage(agentMessage.getContent());
+            }
+            // TODO 还有一个tool
+            if (!ObjectUtils.isEmpty(responseData)){
+                response.add(responseData);
+            }
+        }
+
+        return response;
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void add(String conversationId, List<Message> messages) {
-        List<Message> orDefault = map.getOrDefault(conversationId, new ArrayList<>());
-        orDefault.addAll(messages);
-        map.put(conversationId, orDefault);
+        List<AgentMessage> needInsert=new ArrayList<>();
         for (Message message : messages) {
-            log.info("message:{}",JSON.toJSONString(message));
-            if (message.getMessageType().equals(MessageType.USER)){
-                UserMessage userMessage = new UserMessage(message.getText());
-                System.out.println(JSON.toJSONString(userMessage));
-            }
-            if (message.getMessageType().equals(MessageType.ASSISTANT)){
-                AssistantMessage assistantMessage = new AssistantMessage(message.getText());
-                System.out.println(JSON.toJSONString(assistantMessage));
-            }
-            if (message.getMessageType().equals(MessageType.SYSTEM)){
-                SystemMessage systemMessage = new SystemMessage(message.getText());
-                System.out.println(JSON.toJSONString(systemMessage));
-            }
+            AgentMessage agentMessage = new AgentMessage();
+            agentMessage.setConversationId(conversationId);
+            agentMessage.setMessageType(message.getMessageType().getValue());
+            agentMessage.setContent(message.getText());
+            agentMessage.setCreatedTime(new Date());
+            needInsert.add(agentMessage);
         }
+        this.saveBatch(needInsert);
     }
 
 
     @Override
     public void clearByConversationId(@NonNull String conversationId) {
-        map.remove(conversationId);
+        agentMessageMapper.delete(new LambdaQueryWrapper<AgentMessage>().eq(AgentMessage::getConversationId, conversationId));
     }
 
 }
