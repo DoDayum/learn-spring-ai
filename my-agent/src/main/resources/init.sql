@@ -1,3 +1,7 @@
+create schema `my-agent`;
+
+use `my-agent`;
+
 CREATE TABLE `agent_message`
 (
     `id`              int NOT NULL AUTO_INCREMENT,
