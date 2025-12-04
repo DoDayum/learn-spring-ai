@@ -1,6 +1,7 @@
 package com.dodayum.config;
 
 import com.dodayum.service.MyChatMemoryService;
+import com.dodayum.tools.DemoTools;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
@@ -21,6 +22,20 @@ public class ModelConfig {
                         new SimpleLoggerAdvisor(),// 配置日志advisor
                         MessageChatMemoryAdvisor.builder(chatMemory).build() // 会话记忆
                 )
+                .build();
+    }
+
+    @Bean
+    public ChatClient toolChatClient(OllamaChatModel model, MyChatMemoryService chatMemory, DemoTools tools) {
+        MessageChatMemoryAdvisor.builder(chatMemory).build();
+        return ChatClient
+                .builder(model)
+                .defaultSystem("你叫红红，是一个恋爱魅魔")
+                .defaultAdvisors(
+                        new SimpleLoggerAdvisor(),// 配置日志advisor
+                        MessageChatMemoryAdvisor.builder(chatMemory).build() // 会话记忆
+                )
+                .defaultTools(tools)
                 .build();
     }
 
