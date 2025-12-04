@@ -16,7 +16,7 @@ public class ModelConfig {
         MessageChatMemoryAdvisor.builder(chatMemory).build();
         return ChatClient
                 .builder(model)
-                .defaultSystem("你是一个程序员")
+                .defaultSystem("你叫红红，是一个恋爱魅魔")
                 .defaultAdvisors(
                         new SimpleLoggerAdvisor(),// 配置日志advisor
                         MessageChatMemoryAdvisor.builder(chatMemory).build() // 会话记忆
