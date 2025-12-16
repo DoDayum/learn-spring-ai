@@ -2,7 +2,7 @@ create schema `my-agent`;
 
 use `my-agent`;
 
-CREATE TABLE `agent_message`
+CREATE TABLE `agent_message_local`
 (
     `id`              int NOT NULL AUTO_INCREMENT,
     `conversation_id` varchar(255) DEFAULT NULL COMMENT '会话id',

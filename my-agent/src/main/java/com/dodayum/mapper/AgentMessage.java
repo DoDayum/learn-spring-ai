@@ -9,7 +9,7 @@ import lombok.experimental.Accessors;
 import java.util.Date;
 
 @Data
-@TableName(value = "agent_message")
+@TableName(value = "agent_message_local")
 @Accessors(chain = true)
 public class AgentMessage {
 
