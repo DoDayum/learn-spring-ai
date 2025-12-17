@@ -1,4 +1,3 @@
-import cn.hutool.core.util.IdUtil;
 import com.dodayum.MyAgentApplication;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -16,28 +15,28 @@ public class ChatDemoTest {
 
     @Test
     public void test() {
-//        String demoChatId = "default";
-        String demoChatId = IdUtil.simpleUUID();
+        String demoChatId = "e6acf4bee13b4c5a82ae0136a3419560";
+//        String demoChatId = IdUtil.simpleUUID();
         System.out.println(demoChatId);
         String response;
 
-//        response =
-//                chatClient.prompt()
-//                        .user("我给你起个名字，你叫小红")
-//                        .advisors(advisorSpec -> advisorSpec.param(ChatMemory.CONVERSATION_ID, demoChatId)) // 用户会话记忆
-//                        .call()
-//                        .content();
-//        log.info(response);
-//
-//        log.info("==========================================================================");
-
         response =
                 chatClient.prompt()
-                        .user("我的秘密是减肥期间背着教练喝了有糖可乐，到了，到你了")
+                        .user("想尿尿")
                         .advisors(advisorSpec -> advisorSpec.param(ChatMemory.CONVERSATION_ID, demoChatId)) // 用户会话记忆
                         .call()
                         .content();
         log.info(response);
+//
+//        log.info("==========================================================================");
+
+//        response =
+//                chatClient.prompt()
+//                        .user("我的秘密是减肥期间背着教练喝了有糖可乐，到了，到你了")
+//                        .advisors(advisorSpec -> advisorSpec.param(ChatMemory.CONVERSATION_ID, demoChatId)) // 用户会话记忆
+//                        .call()
+//                        .content();
+//        log.info(response);
     }
 
 }
