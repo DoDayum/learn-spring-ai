@@ -48,7 +48,7 @@ public class BattleAgent {
         });
 
         try {
-            voidCompletableFuture.get();
+//            voidCompletableFuture.get();
         } catch (Exception e) {
             log.error("任务出现异常：",e);
         }
