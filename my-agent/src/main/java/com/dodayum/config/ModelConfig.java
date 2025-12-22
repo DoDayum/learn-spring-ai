@@ -41,11 +41,11 @@ public class ModelConfig {
     }
 
     @Bean
-    public ChatClient honghongChatClient(OllamaChatModel model, MyChatMemoryService chatMemory) {
+    public ChatClient battlePeople1ChatClient(OllamaChatModel model, MyChatMemoryService chatMemory) {
         MessageChatMemoryAdvisor.builder(chatMemory).build();
         return ChatClient
                 .builder(model)
-                .defaultSystem(SystemConstants.HONG_HONG)
+                .defaultSystem(SystemConstants.PEOPLE_1)
                 .defaultAdvisors(
                         new SimpleLoggerAdvisor(),// 配置日志advisor
                         MessageChatMemoryAdvisor.builder(chatMemory).build() // 会话记忆
@@ -54,11 +54,11 @@ public class ModelConfig {
     }
 
     @Bean
-    public ChatClient liuJieChatClient(OllamaChatModel model, MyChatMemoryService chatMemory) {
+    public ChatClient battlePeople2ChatClient(OllamaChatModel model, MyChatMemoryService chatMemory) {
         MessageChatMemoryAdvisor.builder(chatMemory).build();
         return ChatClient
                 .builder(model)
-                .defaultSystem(SystemConstants.LAO_LIU)
+                .defaultSystem(SystemConstants.PEOPLE_2)
                 .defaultAdvisors(
                         new SimpleLoggerAdvisor(),// 配置日志advisor
                         MessageChatMemoryAdvisor.builder(chatMemory).build() // 会话记忆
