@@ -2,14 +2,16 @@ package com.dodayum.config;
 
 import com.dodayum.constants.SystemConstants;
 import com.dodayum.service.MyChatMemoryService;
-import com.dodayum.service.MyVectorStoreService;
 import com.dodayum.tools.DemoTools;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
 import org.springframework.ai.ollama.OllamaChatModel;
+import org.springframework.ai.ollama.OllamaEmbeddingModel;
 import org.springframework.ai.vectorstore.SearchRequest;
+import org.springframework.ai.vectorstore.SimpleVectorStore;
+import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -59,34 +61,34 @@ public class ModelConfig {
                 .builder(model)
                 .defaultSystem(SystemConstants.PEOPLE_2)
                 .defaultAdvisors(
-                        new SimpleLoggerAdvisor(),// 配置日志advisor
-                        MessageChatMemoryAdvisor.builder(chatMemory).build() // 会话记忆
+                        new SimpleLoggerAdvisor(),
+                        MessageChatMemoryAdvisor.builder(chatMemory).build()
                 )
                 .build();
     }
 
-//    @Bean
-//    public VectorStore vectorStore(MyVectorStoreService myVectorStoreService) {
-//        return myVectorStoreService;
-//    }
+    @Bean
+    public VectorStore vectorStore(OllamaEmbeddingModel embeddingModel) {
+        return SimpleVectorStore.builder(embeddingModel).build();
+    }
 
     @Bean
-    public ChatClient ragChatClient(OllamaChatModel model, MyChatMemoryService chatMemory, MyVectorStoreService myVectorStoreService) {
-        QuestionAnswerAdvisor questionAnswerAdvisor = new QuestionAnswerAdvisor(
-                myVectorStoreService, // 向量库
-                SearchRequest.builder() // 向量检索的请求参数
-                        .similarityThreshold(0.6) // 低于0.6的不要
-                        .topK(2) // 获取相识度最高的前两个
-                        .build()
-        );
+    public ChatClient pdfChatClient(OllamaChatModel model, MyChatMemoryService chatMemory, VectorStore vectorStore) {
         return ChatClient
                 .builder(model)
-                .defaultSystem("请根据上下文回答问题，遇到上下文没有的问题，不要随意编造。每次回复不可以超过100字")
+                .defaultSystem("请根据上下文回答问题，遇到上下文没有的问题，不要随意编造。")
                 .defaultAdvisors(
                         new SimpleLoggerAdvisor(),
                         MessageChatMemoryAdvisor.builder(chatMemory).build(),
-                        questionAnswerAdvisor
-                ).build();
+                        // 问答顾问 - 使用默认配置，允许动态参数覆盖
+                        new QuestionAnswerAdvisor(
+                                vectorStore, // 向量库
+                                SearchRequest.builder() // 向量检索的请求参数
+                                        .similarityThreshold(0.3) // 降低阈值到0.3，获取更多相关内容
+                                        .topK(3) // 增加检索数量到3个
+                                        .build()
+                        )
+                )
+                .build();
     }
-
 }

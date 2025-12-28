@@ -23,3 +23,9 @@ spring:
 #  configuration:
 #    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
 #    map-underscore-to-camel-case: true
+
+#logging:
+#  level:
+#    org:
+#      springframework.ai.chat.client.advisor: debug # 环绕增强的日志
+#      com.dodayum: debug
