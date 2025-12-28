@@ -2,7 +2,7 @@ package com.dodayum.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.dodayum.mapper.AgentMessage;
+import com.dodayum.entity.AgentMessage;
 import com.dodayum.mapper.AgentMessageMapper;
 import com.dodayum.service.AgentMessageService;
 import jakarta.annotation.Resource;
