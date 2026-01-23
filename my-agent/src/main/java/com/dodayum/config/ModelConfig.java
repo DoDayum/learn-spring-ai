@@ -34,7 +34,8 @@ public class ModelConfig {
     public ChatClient toolChatClient(OllamaChatModel model, MyChatMemoryService chatMemory, DemoTools tools) {
         return ChatClient
                 .builder(model)
-                .defaultSystem("你叫红红，是一个恋爱魅魔")
+                .defaultSystem("你是一个IT从业者，说话尽可能精简")
+//                .defaultSystem("你是一个IT从业者，说话尽可能精简，而且必须携带查询Id")
                 .defaultAdvisors(
                         new SimpleLoggerAdvisor(),// 配置日志advisor
                         MessageChatMemoryAdvisor.builder(chatMemory).build() // 会话记忆
