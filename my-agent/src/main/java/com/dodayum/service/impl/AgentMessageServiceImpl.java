@@ -27,7 +27,10 @@ public class AgentMessageServiceImpl extends ServiceImpl<AgentMessageMapper, Age
         LambdaQueryWrapper<AgentMessage> queryWrapper = new LambdaQueryWrapper<AgentMessage>()
                 .eq(AgentMessage::getConversationId, conversationId)
                 .orderByAsc(AgentMessage::getCreatedTime);
-//        queryWrapper.last("limit 5");
+        Long l = agentMessageMapper.selectCount(queryWrapper);
+        if (l>20){
+            queryWrapper.last("limit 20");
+        }
         List<AgentMessage> agentMessages = agentMessageMapper.selectList(queryWrapper);
 
         List<Message> response=new ArrayList<>();
