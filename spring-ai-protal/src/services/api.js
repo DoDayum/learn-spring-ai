@@ -1,4 +1,4 @@
-const BASE_URL = 'http://localhost:8080'
+const BASE_URL = 'http://192.168.31.250:8080/ai?sid=a92eea56-875c-49a1-8b44-d3172f730541'
 
 export const chatAPI = {
   // 发送聊天消息
@@ -87,7 +87,7 @@ export const chatAPI = {
   // 发送客服消息
   async sendServiceMessage(prompt, chatId) {
     try {
-      const response = await fetch(`${BASE_URL}/ai/service?prompt=${encodeURIComponent(prompt)}&chatId=${chatId}`, {
+      const response = await fetch(`${BASE_URL}`, {
         method: 'GET',
       })
 
