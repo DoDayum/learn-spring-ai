@@ -13,7 +13,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class ModelConfig {
 
-    @Bean
+    @Bean(name = "chatClient")
     public ChatClient chatClient(OllamaChatModel model, MyChatMemoryService chatMemory, DemoTools tools) {
         return ChatClient.builder(model)
                 .defaultSystem(SystemConstants.DEFAULT_PEOPLE)
@@ -21,6 +21,16 @@ public class ModelConfig {
                 .defaultAdvisors(
                         new SimpleLoggerAdvisor(),// 配置日志advisor
                         MessageChatMemoryAdvisor.builder(chatMemory).build() // 会话记忆
+                ).build();
+    }
+
+    // informationCompression
+    @Bean(name = "informationCompression")
+    public ChatClient informationCompression(OllamaChatModel model) {
+        return ChatClient.builder(model)
+                .defaultSystem(SystemConstants.INFORMATION_COMPRESSION)
+                .defaultAdvisors(
+                        new SimpleLoggerAdvisor()// 配置日志advisor
                 ).build();
     }
 

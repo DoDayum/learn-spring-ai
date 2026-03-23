@@ -20,16 +20,19 @@ export const useStream = () => {
       const controller = new AbortController()
       const timeoutId = setTimeout(() => controller.abort(), 5 * 60 * 1000)
 
+      // 如果外部没传conversationId，则自动生成
+      const requestData = {
+        ...data,
+        conversationId: data?.conversationId || generateConversationId()
+      }
+
       const res = await fetch(`${API_BASE_URL}${endpoint}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
         },
         signal: controller.signal,
-        body: JSON.stringify({
-          ...data,
-          conversationId: generateConversationId()
-        })
+        body: JSON.stringify(requestData)
       })
 
       clearTimeout(timeoutId)
@@ -67,11 +70,15 @@ export const useStream = () => {
           }
         }
       }
+      
+      // 流式完成后返回完整响应
+      return response.value
     } catch (err) {
       error.value = err.message
       if (err.name === 'AbortError') {
         error.value = 'API调用超时，请稍后重试'
       }
+      throw err
     } finally {
       loading.value = false
     }
