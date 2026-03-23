@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import reactor.core.publisher.Flux;
 
+import java.io.IOException;
+
 
 @Slf4j
 @RestController
@@ -25,7 +27,7 @@ public class ChatAgentController {
     private ChatClient chatClient;
 
     @PostMapping("/default")
-    public SseEmitter demo(@RequestBody ChatRequest request) {
+    public SseEmitter defaultChat(@RequestBody ChatRequest request) {
 
         if (StringUtils.isBlank(request.getConversationId())){
             request.setConversationId(IdUtil.simpleUUID());
@@ -39,30 +41,15 @@ public class ChatAgentController {
         SseEmitter emitter = new SseEmitter();
 
         content.subscribe(
-                chunk -> {
+                data -> {
                     try {
-                        ChatResponse chatResponse = new ChatResponse(request.getConversationId(), chunk);
-                        emitter.send(chatResponse.toString());
-                    } catch (Exception e) {
-                        log.error("Error sending SSE event", e);
-                        emitter.completeWithError(e);
+                        emitter.send(new ChatResponse(request.getConversationId(), data).toString());
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
                     }
                 },
-                error -> {
-                    log.error("Error in content stream", error);
-                    try {
-                        emitter.completeWithError(error);
-                    } catch (Exception e) {
-                        log.error("Error completing SSE emitter", e);
-                    }
-                },
-                () -> {
-                    try {
-                        emitter.complete();
-                    } catch (Exception e) {
-                        log.error("Error completing SSE emitter", e);
-                    }
-                }
+                error -> log.error("流报错了",error),
+                () -> log.info("流已完成")
         );
 
         return emitter;

@@ -1,9 +1,9 @@
-import com.dodayum.Main;
+import com.dodayum.DemoMain;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest(classes = Main.class)
-public class MainTest {
+@SpringBootTest(classes = DemoMain.class)
+public class DemoMainTest {
 
 
     @Test
