@@ -7,23 +7,23 @@ const routes = [
     component: () => import('../views/Home.vue')
   },
   {
-    path: '/funtctionOne',
-    name: 'FuntctionOne',
+    path: '/functionOne',
+    name: 'FunctionOne',
     component: () => import('../components/FuntctionOne.vue')
   },
   {
-    path: '/funtctionTwo',
-    name: 'FuntctionTwo',
+    path: '/functionTwo',
+    name: 'FunctionTwo',
     component: () => import('../components/FuntctionTwo.vue')
   },
   {
-    path: '/funtctionThree',
-    name: 'FuntctionThree',
+    path: '/functionThree',
+    name: 'FunctionThree',
     component: () => import('../components/FuntctionThree.vue')
   },
   {
-    path: '/funtctionFour',
-    name: 'FuntctionFour',
+    path: '/functionFour',
+    name: 'FunctionFour',
     component: () => import('../components/FuntctionFour.vue')
   }
 ]

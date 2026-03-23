@@ -32,13 +32,13 @@ const tableData = [
 
 const handleClick = (row) => {
   if (row.name === '功能1') {
-    router.push('/funtctionOne')
+    router.push('/functionOne')
   } else if (row.name === '功能2') {
-    router.push('/funtctionTwo')
+    router.push('/functionTwo')
   } else if (row.name === '功能3') {
-    router.push('/funtctionThree')
+    router.push('/functionThree')
   } else if (row.name === '功能4') {
-    router.push('/funtctionFour')
+    router.push('/functionFour')
   }
 }
 
