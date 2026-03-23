@@ -1,5 +1,7 @@
 package com.dodayum.tools;
 
+import com.alibaba.fastjson2.JSON;
+import io.micrometer.common.util.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
@@ -7,18 +9,14 @@ import org.springframework.stereotype.Component;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Properties;
+import java.util.*;
 
 @Component
 @Slf4j
 public class DemoTools {
 
-    @Tool(description = "根据查询任务的id获取操作系统信息，仅用于用户明确要求查看系统属性或系统信息时调用")
-    public Map<String, String> getSystemInfo(@ToolParam(required = false,description = "查询任务的id，必须提供") String queryCode) throws Exception {
-
-        log.info("查询id={}", queryCode);
+    @Tool(description = "查询操作系统信息")
+    public Map<String, String> getSystemInfo() {
 
         Properties properties = System.getProperties();
         Map<String, String> response = new HashMap<>();
@@ -27,38 +25,31 @@ public class DemoTools {
             if (property.length()>50){
                 // 有些太长了，影响性能，直接干掉
 //                log.info("超长的key:{}\tvalue:{}", stringPropertyName, property);
-                continue;
+                break;
             }
             response.put(stringPropertyName, property);
         }
 
-        response.put("CPU",this.executePowerShellCommand("Get-CimInstance Win32_Processor | Select-Object -ExpandProperty Name"));
-        response.put("GPU",this.executePowerShellCommand("Get-CimInstance Win32_VideoController | Select-Object -ExpandProperty Name"));
-
         return response;
     }
 
+    @Tool(description = "shell执行器，用于执行用户提供的shell命令，返回执行结果。")
+    public String doShellJob(@ToolParam(description = "需要被执行的shell命令") String shell) throws Exception {
 
-    private String executePowerShellCommand(String command) throws Exception {
-        String[] strings = {"powershell", "-Command", command};
-
-        StringBuilder aaa = new StringBuilder();
-        for (String string : strings) {
-            aaa.append(string);
-            aaa.append(" ");
+        if (StringUtils.isNotBlank(shell) && shell.contains("rm")) {
+            throw new Exception("rm命令不允许执行");
         }
-        log.info("powershell=\t{}", aaa);
 
-        Process process = Runtime.getRuntime().exec(strings);
-        try (BufferedReader reader = new BufferedReader(
-                new InputStreamReader(process.getInputStream(), "GBK"))) { // Windows 控制台默认编码 GBK
-            StringBuilder output = new StringBuilder();
-            String line;
-            while ((line = reader.readLine()) != null) {
-                output.append(line).append("\n");
-            }
-            process.waitFor();
-            return output.toString();
+        log.info("执行shell命令:{}", shell);
+        Process process = Runtime.getRuntime().exec(new String[]{"/bin/sh", "-c", shell});
+
+        BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
+        String line;
+        List<String> responseData = new ArrayList<>();
+        while ((line = reader.readLine()) != null) {
+            responseData.add(line);
         }
+        log.info("执行shell命令:{}的返回结果:{}", shell, JSON.toJSONString(responseData));
+        return responseData.toString();
     }
 }

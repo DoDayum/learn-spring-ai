@@ -30,6 +30,7 @@ public class AgentMessageServiceImpl extends ServiceImpl<AgentMessageMapper, Age
         Long l = agentMessageMapper.selectCount(queryWrapper);
         if (l>20){
             queryWrapper.last("limit 20");
+            // TODO 上下文用agent进行压缩，或者直接怼进去向量
         }
         List<AgentMessage> agentMessages = agentMessageMapper.selectList(queryWrapper);
 
