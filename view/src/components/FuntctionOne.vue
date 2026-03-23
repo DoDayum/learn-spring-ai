@@ -1,6 +1,7 @@
 <template>
   <div class="functionOne">
     <h1>功能1</h1>
+    <div style="background-color: aquamarine; padding: 10px;" v-html="response"></div>
     <el-row>
       <el-col :span="4">
       <el-input v-model="input" placeholder="请输入" />
@@ -9,8 +10,7 @@
         <el-button type="primary" size="mini" @click="handleClick">发送</el-button>
       </el-col>
     </el-row>
-    <div v-if="error" style="color: red; margin-top: 10px;">{{ error }}</div>
-    <div style="background-color: aquamarine; padding: 10px;" v-html="response"></div>
+        <div v-if="error" style="color: red; margin-top: 10px;">{{ error }}</div>
   </div>
 </template>
 
@@ -23,7 +23,7 @@ const { response, error, callStreamApi } = useStream()
 
 
 const handleClick = async () => {
-  await callStreamApi('http://localhost:8080/chat/agent/default', {
+  await callStreamApi('/chat/agent/default', {
     text: input.value
   })
 }
