@@ -13,8 +13,9 @@
     </div>
     <!-- 输入区域和发送区域和错误区域 -->
     <div class="input-container">
-      <el-input v-model="input" placeholder="请输入" style="width: 300px;" />
+      <el-input v-model="input" placeholder="请输入" style="width: 300px;" @keydown.enter="handleClick" />
       <el-button type="primary" size="mini" @click="handleClick" style="margin-left: 10px;">发送</el-button>
+      <el-text class="mx-1" type="primary">当前会话id: {{ conversationId }}</el-text>
       <div v-if="error" style="color: red; margin-top: 10px;">{{ error }}</div>
     </div>
   </div>
@@ -25,6 +26,7 @@ import { ref, watch, onMounted } from 'vue'
 import { useStream } from '../composables/useStream'
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
+import { v4 as uuidv4 } from 'uuid'
 
 const input = ref('')
 const chatList = ref([])
@@ -44,7 +46,7 @@ onMounted(() => {
   const STORAGE_KEY = 'funtion_one_cid'
   let cid = sessionStorage.getItem(STORAGE_KEY)
   if (!cid) {
-    cid = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15)
+    cid = uuidv4()
     sessionStorage.setItem(STORAGE_KEY, cid)
   }
   conversationId.value = cid

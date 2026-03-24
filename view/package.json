@@ -12,6 +12,7 @@
     "dompurify": "^3.3.3",
     "element-plus": "^2.13.6",
     "marked": "^17.0.5",
+    "uuid": "^13.0.0",
     "vue": "^3.2.13",
     "vue-router": "^5.0.4"
   },

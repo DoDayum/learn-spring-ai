@@ -35,21 +35,39 @@ public class ChatAgentController {
 
         Flux<String> content = chatClient.prompt()
                 .user(request.getText())
-                .advisors(advisorSpec -> advisorSpec.param(ChatMemory.CONVERSATION_ID, request.getConversationId())) // 用户会话记忆
+                .advisors(advisorSpec -> advisorSpec.param(ChatMemory.CONVERSATION_ID, request.getConversationId()))
                 .stream().content();
 
         SseEmitter emitter = new SseEmitter();
 
+        final boolean[] completed = {false};
+        
         content.subscribe(
                 data -> {
-                    try {
-                        emitter.send(new ChatResponse(request.getConversationId(), data).toString());
-                    } catch (IOException e) {
-                        throw new RuntimeException(e);
+                    if (!completed[0]) {
+                        try {
+                            emitter.send(new ChatResponse(request.getConversationId(), data).toString());
+                        } catch (IOException e) {
+                            log.error("发送数据失败", e);
+                            completed[0] = true;
+                            emitter.completeWithError(e);
+                        }
                     }
                 },
-                error -> log.error("流报错了",error),
-                () -> log.info("流已完成")
+                error -> {
+                    if (!completed[0]) {
+                        completed[0] = true;
+                        log.error("流报错了", error);
+                        emitter.completeWithError(error);
+                    }
+                },
+                () -> {
+                    if (!completed[0]) {
+                        completed[0] = true;
+                        log.info("流已完成");
+                        emitter.complete();
+                    }
+                }
         );
 
         return emitter;
