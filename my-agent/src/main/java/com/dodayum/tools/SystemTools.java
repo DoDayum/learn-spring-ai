@@ -1,10 +1,15 @@
 package com.dodayum.tools;
 
+import cn.hutool.http.HttpUtil;
 import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONArray;
+import com.alibaba.fastjson2.JSONObject;
+import com.dodayum.model.dto.SerpapiResponseDTO;
 import io.micrometer.common.util.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.io.BufferedReader;
@@ -14,7 +19,14 @@ import java.util.*;
 
 @Component
 @Slf4j
-public class DemoTools {
+public class SystemTools {
+
+    @Value("${serpApi.url}")
+    private String serpApiUrl;
+    @Value("${serpApi.api_key}")
+    public String serpApiKey;
+    @Value("${serpApi.engine}")
+    private String serpApiSecret;
 
     @Tool(description = "查询操作系统信息")
     public Map<String, String> getSystemInfo() {
@@ -83,5 +95,20 @@ public class DemoTools {
             log.info("执行shell命令:{}的返回结果:{}", shell, JSON.toJSONString(responseData));
             return responseData.toString();
         }
+    }
+
+    @Tool(description = "联网查询")
+    public List<SerpapiResponseDTO> getInfoByNetwork(@ToolParam(description = "要被查询的信息") String query){
+        log.info("开始调用*联网查询*");
+
+        Map<String,Object> params  = new HashMap<>();
+        params.put("engine",serpApiSecret);
+        params.put("api_key",serpApiKey);
+        params.put("q",query);
+        String networkResponse = HttpUtil.get(serpApiUrl,params);
+
+        JSONObject jsonObject = JSON.parseObject(networkResponse);
+        JSONArray organicResults = jsonObject.getJSONArray("organic_results");
+        return organicResults.toJavaList(SerpapiResponseDTO.class);
     }
 }

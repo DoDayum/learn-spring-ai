@@ -2,7 +2,7 @@ package com.dodayum.config;
 
 import com.dodayum.constants.SystemConstants;
 import com.dodayum.service.MyChatMemoryService;
-import com.dodayum.tools.DemoTools;
+import com.dodayum.tools.SystemTools;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
@@ -14,7 +14,7 @@ import org.springframework.context.annotation.Configuration;
 public class ModelConfig {
 
     @Bean(name = "chatClient")
-    public ChatClient chatClient(OllamaChatModel model, MyChatMemoryService chatMemory, DemoTools tools) {
+    public ChatClient chatClient(OllamaChatModel model, MyChatMemoryService chatMemory, SystemTools tools) {
         return ChatClient.builder(model)
                 .defaultSystem(SystemConstants.DEFAULT_PEOPLE)
                 .defaultTools(tools)

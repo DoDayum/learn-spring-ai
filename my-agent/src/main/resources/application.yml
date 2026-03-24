@@ -5,8 +5,8 @@ spring:
     ollama:
       base-url: http://localhost:11434
       chat:
-        model: qwen3.5:0.8b
-#      embedding:
+        model: qwen3-vl:8b
+  #      embedding:
 #        model: qwen3-embedding:0.6b
 # deepseek 模型
 #    deepseek:
@@ -33,3 +33,8 @@ logging:
 #      springframework.ai.chat.client.advisor: debug # 环绕增强的日志
 #      springframework.ai.tool: debug
 #      com.dodayum: debug
+
+serpApi:
+  url: https://serpapi.com/search.json
+  engine: baidu
+  api_key: ${serpApi.api_key}
