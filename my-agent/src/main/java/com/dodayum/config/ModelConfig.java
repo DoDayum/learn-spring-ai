@@ -1,6 +1,6 @@
 package com.dodayum.config;
 
-import com.dodayum.constants.SystemConstants;
+import com.dodayum.constants.SystemPrompt;
 import com.dodayum.service.MyChatMemoryService;
 import com.dodayum.tools.SystemTools;
 import org.springframework.ai.chat.client.ChatClient;
@@ -16,7 +16,7 @@ public class ModelConfig {
     @Bean(name = "chatClient")
     public ChatClient chatClient(OllamaChatModel model, MyChatMemoryService chatMemory, SystemTools tools) {
         return ChatClient.builder(model)
-                .defaultSystem(SystemConstants.DEFAULT_PEOPLE)
+                .defaultSystem(SystemPrompt.DEFAULT_PEOPLE)
                 .defaultTools(tools)
                 .defaultAdvisors(
                         new SimpleLoggerAdvisor(),// 配置日志advisor
@@ -28,7 +28,7 @@ public class ModelConfig {
     @Bean(name = "informationCompression")
     public ChatClient informationCompression(OllamaChatModel model) {
         return ChatClient.builder(model)
-                .defaultSystem(SystemConstants.INFORMATION_COMPRESSION)
+                .defaultSystem(SystemPrompt.INFORMATION_COMPRESSION)
                 .defaultAdvisors(
                         new SimpleLoggerAdvisor()// 配置日志advisor
                 ).build();
