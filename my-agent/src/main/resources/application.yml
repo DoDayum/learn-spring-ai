@@ -1,3 +1,4 @@
+
 spring:
   ai:
 # ollama模型
@@ -17,6 +18,9 @@ spring:
     username: root
     password: root
     driver-class-name: com.mysql.cj.jdbc.Driver
+  mvc:
+    async:
+      request-timeout: 60000
 
 #mybatis-plus:
 #  configuration:

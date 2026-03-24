@@ -2,28 +2,29 @@
   <div class="functionOne">
     <h1>功能1</h1>
     <!-- 展示区域 -->
-    <div>
-      <el-table :data="chatList">
-        <el-table-column prop="role" label="角色" />
-        <el-table-column prop="content" label="内容" />
-      </el-table>
+    <div class="chat-container">
+      <div 
+        v-for="(msg, index) in chatList" 
+        :key="index" 
+        :class="['chat-message', msg.role === 'user' ? 'user-message' : 'assistant-message']"
+      >
+        <div class="message-content" v-html="renderMarkdown(msg.content)"></div>
+      </div>
     </div>
     <!-- 输入区域和发送区域和错误区域 -->
-    <el-row>
-      <el-col :span="4">
-      <el-input v-model="input" placeholder="请输入" />
-      </el-col>
-      <el-col :span="4">
-        <el-button type="primary" size="mini" @click="handleClick">发送</el-button>
-      </el-col>
-    </el-row>
-        <div v-if="error" style="color: red; margin-top: 10px;">{{ error }}</div>
+    <div class="input-container">
+      <el-input v-model="input" placeholder="请输入" style="width: 300px;" />
+      <el-button type="primary" size="mini" @click="handleClick" style="margin-left: 10px;">发送</el-button>
+      <div v-if="error" style="color: red; margin-top: 10px;">{{ error }}</div>
+    </div>
   </div>
 </template>
 
 <script setup>
 import { ref, watch, onMounted } from 'vue'
 import { useStream } from '../composables/useStream'
+import { marked } from 'marked'
+import DOMPurify from 'dompurify'
 
 const input = ref('')
 const chatList = ref([])
@@ -31,6 +32,12 @@ const chatList = ref([])
 const conversationId = ref('')
 
 const { response, error, callStreamApi } = useStream()
+
+const renderMarkdown = (content) => {
+  if (!content) return ''
+  const html = marked(content)
+  return DOMPurify.sanitize(html)
+}
 
 // 页面加载时生成/获取conversationId（使用sessionStorage，关闭页面自动清除）
 onMounted(() => {
@@ -81,4 +88,109 @@ const handleClick = async () => {
 </script>
 
 <style scoped>
+/* .functionOne {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+} */
+
+.chat-container {
+  max-height: 600px;
+  overflow-y: auto;
+  padding: 20px;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  background-color: #f9f9f9;
+}
+
+.chat-message {
+  margin-bottom: 15px;
+  display: flex;
+  max-width: 70%;
+}
+
+.user-message {
+  justify-content: flex-end;
+  margin-left: auto;
+}
+
+.assistant-message {
+  justify-content: flex-start;
+  margin-right: auto;
+}
+
+.message-content {
+  padding: 10px 15px;
+  border-radius: 18px;
+  word-wrap: break-word;
+}
+
+.user-message .message-content {
+  background-color: #e6e6e6;
+  border-bottom-right-radius: 4px;
+}
+
+.assistant-message .message-content {
+  background-color: #d4edda;
+  border-bottom-left-radius: 4px;
+}
+
+.input-container {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* Markdown content styles */
+.message-content {
+  line-height: 1.5;
+}
+
+.message-content p {
+  margin: 0 0 8px 0;
+  padding: 0;
+}
+
+.message-content pre {
+  background-color: rgba(255, 255, 255, 0.8);
+  padding: 8px;
+  border-radius: 4px;
+  overflow-x: auto;
+  font-size: 14px;
+  margin: 0 0 8px 0;
+}
+
+.message-content code {
+  background-color: rgba(255, 255, 255, 0.8);
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-family: monospace;
+  font-size: 14px;
+}
+
+.message-content table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+  margin: 0 0 8px 0;
+}
+
+.message-content th,
+.message-content td {
+  border: 1px solid #ddd;
+  padding: 6px;
+  text-align: left;
+}
+
+.message-content th {
+  background-color: #f2f2f2;
+}
+
+.message-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+  margin: 0 0 8px 0;
+}
 </style>

@@ -11,7 +11,7 @@ public class SystemConstants {
             # Tools
             你拥有以下两个专用工具，请严格按照定义使用：
             1. `查询操作系统信息`: 获取当前操作系统的详细基础信息（如版本、架构、内核等）。**无需参数**。
-            2. `shell执行器`: 在安全沙箱中执行指定的 Shell 命令。**仅接受一个参数**：`command` (字符串类型的 shell 命令)。
+            2. `shell执行器`: 在安全沙箱中执行指定的 Shell 命令。**仅接受一个参数**：`shell` (字符串类型的 shell 命令)。
             
             # Constraints & Safety
             - **严禁**调用未列出的任何其他工具。

@@ -102,6 +102,7 @@ public class AgentMessageServiceImpl extends ServiceImpl<AgentMessageMapper, Age
         String content = informationCompression.prompt()
                 .user(JSON.toJSONString(agentMessages))
                 .call().content();
+        log.info("conversationId:{}压缩完成，压缩后的大小：{}",conversationId, Objects.requireNonNull(content).length());
         // 删除旧的聊天记录，将压缩后的直接设置为system级别
         this.clearByConversationId(conversationId);
         AgentMessage agentMessage = new AgentMessage();
