@@ -5,7 +5,7 @@ spring:
     ollama:
       base-url: http://localhost:11434
       chat:
-        model: qwen3-vl:8b
+        model: qwen3.5:0.8b
   #      embedding:
 #        model: qwen3-embedding:0.6b
 # deepseek 模型
