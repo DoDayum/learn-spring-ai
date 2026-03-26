@@ -64,15 +64,28 @@ public class SystemTools {
 
     @Tool(description = "shell执行器")
     public String doShellJob(@ToolParam(description = "需要被执行的shell命令") String shell) {
-        log.info("开始调用*shell执行器*");
+        log.info("开始调用*shell执行器*，执行命令：{}", shell);
         String osName = System.getProperty("os.name");
         if (osName.contains("Windows")) {
             return "对不起，当前agent系统不支持执行windows命令，您想要执行的命令：" + shell;
         } else {
-            if (StringUtils.isNotBlank(shell) && shell.contains("rm")) {
-                return "rm命令不允许执行，您想要执行的命令：" + shell;
+            List<String> dangerousCommands = Arrays.asList(
+                    "rm", "mv", "dd", "mkfs", "chmod", "chown", "curl", "wget",
+                    "python", "python3", "node", "perl", "ruby", "sudo", "su",
+                    "useradd", "userdel", "passwd", "iptables", "firewall-cmd",
+                    "systemctl", "service", "crontab", "ssh", "scp", "rsync",
+                    "netcat", "nc", "eval", "exec", "base64", "bash", "sh",
+                    "chmod", "chattr", "ln", "mount", "umount", "fdisk", "parted",
+                    "reboot", "shutdown", "init", "poweroff"
+            );
+            if (StringUtils.isNotBlank(shell)) {
+                // 检查命令是否包含危险命令
+                for (String command : dangerousCommands) {
+                    if (shell.contains(command)) {
+                        return "危险命令(" + command + ")不允许执行，您想要执行的命令：" + shell;
+                    }
+                }
             }
-            log.info("执行shell命令:{}", shell);
             Process process;
             try {
                 process = Runtime.getRuntime().exec(new String[]{"/bin/sh", "-c", shell});
@@ -99,7 +112,7 @@ public class SystemTools {
 
     @Tool(description = "联网查询")
     public List<SerpapiResponseDTO> getInfoByNetwork(@ToolParam(description = "要被查询的信息") String query){
-        log.info("开始调用*联网查询*");
+        log.info("开始调用*联网查询*，查询信息：{}", query);
 
         Map<String,Object> params  = new HashMap<>();
         params.put("engine",serpApiSecret);
