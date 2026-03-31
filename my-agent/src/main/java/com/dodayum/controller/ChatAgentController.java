@@ -75,4 +75,17 @@ public class ChatAgentController {
             emitter.complete();
         }
     }
+
+    @PostMapping("/call")
+    public String callChat(@RequestBody ChatRequest request) {
+        if (StringUtils.isBlank(request.getConversationId())) {
+            request.setConversationId(IdUtil.simpleUUID());
+        }
+
+        return chatClient.prompt()
+                .user(request.getText())
+                .advisors(advisorSpec -> advisorSpec.param(ChatMemory.CONVERSATION_ID, request.getConversationId()))
+                .call().content();
+    }
+
 }

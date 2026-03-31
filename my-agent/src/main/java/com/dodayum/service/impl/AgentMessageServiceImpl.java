@@ -17,7 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.ObjectUtils;
 
 import java.util.*;
-import java.util.concurrent.atomic.AtomicReference;
+
 
 @Service
 @Slf4j
@@ -33,28 +33,28 @@ public class AgentMessageServiceImpl extends ServiceImpl<AgentMessageMapper, Age
                 .orderByAsc(AgentMessage::getCreatedTime);
         Long l = agentMessageMapper.selectCount(queryWrapper);
         List<AgentMessage> agentMessages;
-        if (l>20){
+        if (l > 20) {
             // TODO 上下文用agent进行压缩，或者直接怼进去向量
             AgentMessage agentMessage = this.compressChatRecords(conversationId);
             agentMessages = Collections.singletonList(agentMessage);
-        }else {
-            agentMessages =agentMessageMapper.selectList(queryWrapper);
+        } else {
+            agentMessages = agentMessageMapper.selectList(queryWrapper);
         }
 
-        List<Message> response=new ArrayList<>();
+        List<Message> response = new ArrayList<>();
         for (AgentMessage agentMessage : agentMessages) {
             Message responseData = null;
-            if (agentMessage.getMessageType().equals(MessageType.USER.getValue())){
+            if (agentMessage.getMessageType().equals(MessageType.USER.getValue())) {
                 responseData = new UserMessage(agentMessage.getContent());
             }
-            if (agentMessage.getMessageType().equals(MessageType.ASSISTANT.getValue())){
+            if (agentMessage.getMessageType().equals(MessageType.ASSISTANT.getValue())) {
                 responseData = new AssistantMessage(agentMessage.getContent());
             }
-            if (agentMessage.getMessageType().equals(MessageType.SYSTEM.getValue())){
+            if (agentMessage.getMessageType().equals(MessageType.SYSTEM.getValue())) {
                 responseData = new SystemMessage(agentMessage.getContent());
             }
             // TODO 还有一个tool
-            if (!ObjectUtils.isEmpty(responseData)){
+            if (!ObjectUtils.isEmpty(responseData)) {
                 response.add(responseData);
             }
         }
@@ -65,7 +65,7 @@ public class AgentMessageServiceImpl extends ServiceImpl<AgentMessageMapper, Age
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void add(String conversationId, List<Message> messages) {
-        List<AgentMessage> needInsert=new ArrayList<>();
+        List<AgentMessage> needInsert = new ArrayList<>();
         for (Message message : messages) {
             AgentMessage agentMessage = new AgentMessage();
             agentMessage.setConversationId(conversationId);
@@ -88,21 +88,28 @@ public class AgentMessageServiceImpl extends ServiceImpl<AgentMessageMapper, Age
 
     /**
      * 根据聊天记录进行压缩
+     *
      * @param conversationId 对话id
      * @return 总结后的对象
      */
-    public AgentMessage compressChatRecords(String conversationId){
-        if (StringUtils.isBlank(conversationId)){
-            return new  AgentMessage();
+    public AgentMessage compressChatRecords(String conversationId) {
+        if (StringUtils.isBlank(conversationId)) {
+            return new AgentMessage();
         }
         List<AgentMessage> agentMessages = agentMessageMapper.selectList(new LambdaQueryWrapper<AgentMessage>().eq(AgentMessage::getConversationId, conversationId));
-        AtomicReference<Long> messagesSize = new AtomicReference<>(0L);
-        agentMessages.forEach(agentMessage -> messagesSize.updateAndGet(v -> v + agentMessage.getContent().length()));
-        log.info("上下文开始压缩conversationId:{}，需要被压缩的大小：{}",conversationId,messagesSize.get());
+        int messageCount = 0;
+        for (AgentMessage agentMessage : agentMessages) {
+            String content = agentMessage.getContent();
+            if (StringUtils.isNotEmpty(content)) {
+                int contextLength = content.length();
+                messageCount += contextLength;
+            }
+        }
+        log.info("上下文开始压缩conversationId:{}，需要被压缩的大小：{}", conversationId, messageCount);
         String content = informationCompression.prompt()
                 .user(JSON.toJSONString(agentMessages))
                 .call().content();
-        log.info("conversationId:{}压缩完成，压缩后的大小：{}",conversationId, Objects.requireNonNull(content).length());
+        log.info("conversationId:{}压缩完成，压缩后的大小：{}", conversationId, Objects.requireNonNull(content).length());
         // 删除旧的聊天记录，将压缩后的直接设置为system级别
         this.clearByConversationId(conversationId);
         AgentMessage agentMessage = new AgentMessage();
