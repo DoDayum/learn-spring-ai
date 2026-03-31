@@ -8,6 +8,9 @@ import lombok.experimental.Accessors;
 
 import java.util.Date;
 
+/**
+ * 会话记录
+ */
 @Data
 @TableName(value = "agent_message")
 @Accessors(chain = true)

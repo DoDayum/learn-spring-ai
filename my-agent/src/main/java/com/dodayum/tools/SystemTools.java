@@ -1,6 +1,7 @@
 package com.dodayum.tools;
 
-import cn.hutool.http.HttpUtil;
+import cn.hutool.http.HttpRequest;
+import cn.hutool.http.HttpResponse;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
@@ -111,14 +112,24 @@ public class SystemTools {
     }
 
     @Tool(description = "联网查询")
-    public List<SerpapiResponseDTO> getInfoByNetwork(@ToolParam(description = "要被查询的信息") String query){
+    public List<SerpapiResponseDTO> getInfoByNetwork(@ToolParam(description = "要被查询的信息") String query) {
         log.info("开始调用*联网查询*，查询信息：{}", query);
 
-        Map<String,Object> params  = new HashMap<>();
-        params.put("engine",serpApiSecret);
-        params.put("api_key",serpApiKey);
-        params.put("q",query);
-        String networkResponse = HttpUtil.get(serpApiUrl,params);
+        Map<String, Object> params = new HashMap<>();
+        params.put("engine", serpApiSecret);
+        params.put("api_key", serpApiKey);
+        params.put("q", query);
+//        String networkResponse = HttpUtil.get(serpApiUrl, params, 10000);
+        String networkResponse = "";
+
+        HttpRequest httpRequest = HttpRequest.get(serpApiUrl).form(params);
+
+        try(HttpResponse httpResponse = httpRequest.execute()){
+            int status = httpResponse.getStatus();
+
+            String body = httpResponse.body();
+            String url = httpRequest.getUrl();
+        }
 
         JSONObject jsonObject = JSON.parseObject(networkResponse);
         JSONArray organicResults = jsonObject.getJSONArray("organic_results");
