@@ -37,4 +37,4 @@ logging:
 serpApi:
   url: https://serpapi.com/search.json
   engine: baidu
-  api_key: ${serpApi.api_key}
+  api_key: ${serp-api-key:要去serpapi.com上申请！！！}

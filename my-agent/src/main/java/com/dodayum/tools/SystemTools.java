@@ -6,11 +6,13 @@ import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.dodayum.model.dto.SerpapiResponseDTO;
+import com.dodayum.model.response.GetNewsToolResponse;
 import io.micrometer.common.util.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
 import java.io.BufferedReader;
@@ -112,27 +114,27 @@ public class SystemTools {
     }
 
     @Tool(description = "联网查询")
-    public List<SerpapiResponseDTO> getInfoByNetwork(@ToolParam(description = "要被查询的信息") String query) {
+    public GetNewsToolResponse getInfoByNetwork(@ToolParam(description = "要被查询的信息") String query) {
         log.info("开始调用*联网查询*，查询信息：{}", query);
 
         Map<String, Object> params = new HashMap<>();
         params.put("engine", serpApiSecret);
         params.put("api_key", serpApiKey);
         params.put("q", query);
-//        String networkResponse = HttpUtil.get(serpApiUrl, params, 10000);
-        String networkResponse = "";
 
         HttpRequest httpRequest = HttpRequest.get(serpApiUrl).form(params);
-
         try(HttpResponse httpResponse = httpRequest.execute()){
             int status = httpResponse.getStatus();
+            if(HttpStatus.OK.value() != status){
+                return new GetNewsToolResponse("联网查询失败，状态码：" + status);
+            }
 
             String body = httpResponse.body();
-            String url = httpRequest.getUrl();
+            JSONObject jsonObject = JSON.parseObject(body);
+            JSONArray organicResults = jsonObject.getJSONArray("organic_results");
+            List<SerpapiResponseDTO> responseData = organicResults.toJavaList(SerpapiResponseDTO.class);
+            return new GetNewsToolResponse(responseData);
         }
 
-        JSONObject jsonObject = JSON.parseObject(networkResponse);
-        JSONArray organicResults = jsonObject.getJSONArray("organic_results");
-        return organicResults.toJavaList(SerpapiResponseDTO.class);
     }
 }
