@@ -14,10 +14,12 @@ spring:
 #      api-key: ${DEEPSEEK_API_KEY}
 
   datasource:
-    url: jdbc:mysql://127.0.0.1:3306/my-agent?serverTimezone=Asia/Shanghai&useSSL=false&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&transformedBitIsBoolean=true&tinyInt1isBit=false&allowPublicKeyRetrieval=true&allowMultiQueries=true&useServerPrepStmts=false
-    username: root
-    password: root
-    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:sqlite:my-agent.db
+    driver-class-name: org.sqlite.JDBC
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:init.sql
   mvc:
     async:
       request-timeout: 60000
