@@ -1,146 +1,212 @@
-Based on the code map provided, I have a comprehensive understanding of the project structure. Let me generate the README.md.
+# learn-spring-ai
 
-# Spring AI 学习项目
+> 聚焦 **my-agent** 和 **view** 模块
 
-一个基于 Spring AI 框架的学习示例项目，包含多种 AI 功能的实现，包括聊天对话、智能客服、游戏交互、PDF 文档问答等功能。
+---
 
-## 项目简介
+## 📖 项目介绍
 
-本项目是一个 Spring AI 学习实践项目，演示了如何使用 Spring AI 框架集成多种大语言模型（LLM），包括：
+### my-agent
 
-- **Ollama** - 本地大模型服务
-- **OpenAI** - OpenAI API
-- **阿里云通义千问** - 阿里巴巴开源大模型
+一个基于 Spring AI 的智能 Agent 系统，扮演「高级运维工程师」角色。
 
-## 项目结构
+**核心能力：**
+- 💬 **对话记忆** - 基于 MySQL 持久化会话历史
+- 🔧 **工具调用（Function Calling）**
+  - `查询操作系统信息` - 获取 JVM、系统环境变量
+  - `shell执行器` - 安全沙箱执行 Shell 命令（禁用危险命令）
+  - `联网查询` - 通过 SerpAPI 搜索互联网（高成本，慎用）
+- 🎭 **角色扮演** - 内置 SystemPrompt，响应"运维专家"人设
 
-```
-learn-spring-ai/
-├── demo/                      # 主演示模块
-│   └── src/main/java/com/dodayum/
-│       ├── controller/        # REST 控制器
-│       ├── config/            # 配置类
-│       ├── service/           # 业务服务
-│       ├── tools/             # AI 工具类
-│       └── repository/        # 数据仓库
-├── my-agent/                  # AI Agent 模块
-│   └── src/main/java/com/dodayum/
-│       ├── controller/        # Agent 控制器
-│       ├── config/            # 模型配置
-│       ├── service/           # Agent 服务
-│       └── tools/             # Agent 工具
-├── spring-ai-protal/          # 前端项目 (Vue.js)
-├── init.sql                   # 数据库初始化脚本
-└── pom.xml                    # Maven 父 POM
-```
+**技术栈：**
+- Spring Boot 3.5 + Spring AI 1.1.2
+- MyBatis-Plus + MySQL（会话持久化）
+- Ollama 本地模型（qwen3.5:0.8b）
+- SerpAPI（联网搜索）
 
-## 主要功能
+---
 
-### Demo 模块
+### view
 
-1. **基础聊天功能** - 支持普通对话和流式对话
-2. **智能客服** - 集成阿里云通义千问，支持课程查询和预约
-3. **游戏交互** - 基于 OpenAI 的交互式游戏
-4. **PDF 文档问答** - 基于 RAG（检索增强生成）的 PDF 文档智能问答
-5. **聊天历史管理** - 支持对话历史的持久化和查询
+前端界面（Vue 3），包含 4 个功能页面：
 
-### My-Agent 模块
+| 组件 | 说明 |
+|------|------|
+| FuntctionOne | 页面一（功能入口） |
+| FuntctionTwo | 页面二 |
+| FuntctionThree | 页面三 |
+| FuntctionFour | 页面四 |
+| MainPage | 主页面 |
 
-1. **聊天 Agent** - 基本对话功能
-2. **工具调用** - 支持 AI 工具调用（如获取系统信息）
-3. **RAG 演示** - 文档检索增强生成示例
-4. **对战 Agent** - 多 Agent 交互演示
+**技术栈：**
+- Vue 3 + Vue Router
+- Element Plus UI
+- marked（Markdown 渲染）
+- DOMPurify（XSS 防护）
+- SSE 流式响应
 
-## 技术栈
+---
 
-- **后端框架**: Spring Boot
-- **AI 框架**: Spring AI
-- **ORM**: MyBatis-Plus
-- **向量存储**: SimpleVectorStore
-- **前端**: Vue.js + TypeScript
-- **PDF 处理**: 内置 PDF 解析和向量化
-
-## 快速开始
+## 🚀 启动教程
 
 ### 环境要求
 
 - JDK 17+
 - Maven 3.6+
-- Node.js 16+ (前端)
-- MySQL (可选，用于数据持久化)
+- Node.js 16+
+- MySQL 8.0+
+- Ollama（本地模型服务）
 
-### 配置说明
+### 1. 启动 Ollama
 
-在 `application.yml` 中配置相关 API 密钥：
+```bash
+# 安装 ollama（macOS）
+brew install ollama
+
+# 拉取模型
+ollama pull qwen3.5:0.8b
+
+# 启动服务（默认端口 11434）
+ollama serve
+```
+
+### 2. 初始化数据库
+
+```bash
+# 创建数据库
+mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS \`my-agent\` DEFAULT CHARACTER SET utf8mb4;"
+
+# 执行初始化脚本
+mysql -u root -p my-agent < my-agent/src/main/resources/init.sql
+```
+
+### 3. 配置 my-agent
+
+编辑 `my-agent/src/main/resources/application.yml`：
 
 ```yaml
 spring:
   ai:
-    openai:
-      api-key: your-openai-api-key
     ollama:
       base-url: http://localhost:11434
+      chat:
+        model: qwen3.5:0.8b
+
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/my-agent
+    username: root
+    password: root
+
+serpApi:
+  api_key: your-serpapi-key  # 去 serpapi.com 申请
+  engine: baidu
 ```
 
-### 运行项目
+### 4. 启动后端
 
-1. 克隆项目
 ```bash
-git clone https://gitee.com/dodayum/learn-spring-ai.git
-cd learn-spring-ai
-```
-
-2. 初始化数据库（可选）
-```bash
-mysql -u root -p < init.sql
-```
-
-3. 启动后端服务
-```bash
-cd demo
+cd my-agent
 mvn spring-boot:run
+# 或直接运行 MyAgentApplication.java
 ```
 
-4. 启动前端（可选）
+### 5. 启动前端
+
 ```bash
-cd spring-ai-protal
+cd view
 npm install
-npm run dev
+npm run serve
+# 访问 http://localhost:8080
 ```
 
-## API 接口
+---
 
-### 聊天接口
-- `GET /ai/chat/call` - 同步聊天
-- `GET /ai/chat` - 流式聊天
+## 📡 接口文档
 
-### 智能客服
-- `GET /ai/service` - 客服对话（支持课程查询和预约）
+### ChatAgentController
 
-### PDF 问答
-- `POST /ai/pdf/upload/{chatId}` - 上传 PDF 文件
-- `GET /ai/pdf/chat` - PDF 文档问答
+**基础路径：** `/chat/agent`
 
-### 聊天历史
-- `GET /ai/history/{type}` - 获取聊天会话列表
-- `GET /ai/history/{type}/{chatId}` - 获取指定会话的消息历史
+---
 
-## 功能特性
+### POST `/chat/agent/default`
 
-- ✅ 多模型支持（OpenAI、Ollama、阿里云通义千问）
-- ✅ 流式响应输出
-- ✅ 对话记忆管理
-- ✅ 工具调用（Function Calling）
-- ✅ RAG 文档问答
-- ✅ 向量存储与检索
-- ✅ 跨域支持
+流式对话（SSE）
 
-## 许可证
+**请求体：**
+```json
+{
+  "text": "查询系统信息",
+  "conversationId": "可选，不传则自动生成UUID"
+}
+```
 
-本项目采用开源许可证，具体请查看 [LICENSE](LICENSE) 文件。
+**响应：** SSE 流，格式：
+```
+data: {"conversationId":"xxx","content":"内容片段"}
+data: [DONE]
+```
 
-## 参考资料
+---
 
-- [Spring AI 官方文档](https://docs.spring.io/spring-ai/reference/)
-- [Ollama 官方网站](https://ollama.ai/)
-- [阿里云通义千问](https://tongyi.aliyun.com/)
+### POST `/chat/agent/call`
+
+同步对话（非流式）
+
+**请求体：**
+```json
+{
+  "text": "查询系统信息",
+  "conversationId": "可选"
+}
+```
+
+**响应：**
+```json
+"AI回复内容"
+```
+
+---
+
+## 📁 项目结构
+
+```
+learn-spring-ai/
+├── my-agent/                    # 后端 Agent 服务
+│   └── src/main/java/com/dodayum/
+│       ├── MyAgentApplication.java          # 启动类
+│       ├── controller/
+│       │   └── ChatAgentController.java     # 接口
+│       ├── config/
+│       │   ├── ModelConfig.java             # 模型配置
+│       │   └── MvcConfiguration.java        # MVC 配置
+│       ├── service/
+│       │   └── MyChatMemoryService.java     # 会话记忆服务
+│       ├── tools/
+│       │   └── SystemTools.java             # 工具类（3个）
+│       └── constants/
+│           └── SystemPrompt.java            # System Prompt
+│
+├── view/                       # 前端界面
+│   └── src/
+│       ├── App.vue
+│       ├── views/Home.vue
+│       ├── components/
+│       │   ├── MainPage.vue
+│       │   ├── FuntctionOne.vue
+│       │   ├── FuntctionTwo.vue
+│       │   ├── FuntctionThree.vue
+│       │   └── FuntctionFour.vue
+│       └── composables/
+│           └── useStream.js                 # SSE 流处理
+│
+└── init.sql                    # 数据库初始化脚本
+```
+
+---
+
+## ⚠️ 注意事项
+
+1. **SerpAPI 是付费服务**，成本较高，仅用于用户明确要求的实时查询
+2. **Shell 执行器有安全限制**，危险命令（rm, mv, dd, chmod 等）会被拦截
+3. **前端未开源源码**，view 目录下的 `node_modules/` 和 `dist/` 是依赖和构建产物
