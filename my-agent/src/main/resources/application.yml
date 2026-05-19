@@ -1,7 +1,5 @@
-
 spring:
   ai:
-# ollama模型
     ollama:
       base-url: http://localhost:11434
       chat:
@@ -28,9 +26,9 @@ spring:
 logging:
   level:
     org:
-#      springframework.ai.chat.client.advisor: debug # 环绕增强的日志
-#      springframework.ai.tool: debug
-#      com.dodayum: debug
+      springframework.ai.chat.client.advisor: debug # 环绕增强的日志
+      springframework.ai.tool: debug
+      com.dodayum: debug
 
 serpApi:
   url: https://serpapi.com/search.json
