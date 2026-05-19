@@ -6,13 +6,8 @@ spring:
       base-url: http://localhost:11434
       chat:
         model: qwen3.5:0.8b
-  #      embedding:
-#        model: qwen3-embedding:0.6b
-# deepseek 模型
-#    deepseek:
-#      base-url: https://api.deepseek.cn/v1
-#      api-key: ${DEEPSEEK_API_KEY}
-
+      embedding:
+        model: qwen3-embedding:0.6b
   datasource:
     url: jdbc:mysql://127.0.0.1:3306/my-agent?serverTimezone=Asia/Shanghai&useSSL=false&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&transformedBitIsBoolean=true&tinyInt1isBit=false&allowPublicKeyRetrieval=true&allowMultiQueries=true&useServerPrepStmts=false
     username: root
@@ -21,6 +16,9 @@ spring:
   mvc:
     async:
       request-timeout: 60000
+  sql:
+    init:
+      mode: never
 
 #mybatis-plus:
 #  configuration:
