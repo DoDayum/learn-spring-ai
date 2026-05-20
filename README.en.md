@@ -1,144 +1,309 @@
-# Spring AI Learning Project
+# learn-spring-ai
 
-A learning example project based on the Spring AI framework, featuring implementations of various AI functionalities including chat conversations, intelligent customer service, game interactions, and PDF document Q&A.
+> Focused on **my-agent** and **view** modules
 
-## Project Overview
+---
 
-This project is a hands-on learning example using the Spring AI framework to integrate multiple large language models (LLMs), including:
+## 📖 Project Introduction
 
-- **Ollama** - Local large model service
-- **OpenAI** - OpenAI API
-- **Alibaba Qwen** - Alibaba's open-source large model
+### my-agent
 
-## Project Structure
+An intelligent Agent system based on Spring AI, acting as a "Senior DevOps Engineer".
 
-```
-learn-spring-ai/
-├── demo/                      # Main demo module
-│   └── src/main/java/com/dodayum/
-│       ├── controller/        # REST controllers
-│       ├── config/            # Configuration classes
-│       ├── service/           # Business services
-│       ├── tools/             # AI utility classes
-│       └── repository/        # Data repositories
-├── my-agent/                  # AI Agent module
-│   └── src/main/java/com/dodayum/
-│       ├── controller/        # Agent controllers
-│       ├── config/            # Model configurations
-│       ├── service/           # Agent services
-│       └── tools/             # Agent tools
-├── spring-ai-protal/          # Frontend project (Vue.js)
-├── init.sql                   # Database initialization script
-└── pom.xml                    # Maven parent POM
-```
+**Core Capabilities:**
+- 💬 **Conversation Memory** - MySQL-based session history persistence
+- 🔧 **Function Calling**
+  - `Query OS Information` - Get JVM and system environment variables
+  - `Shell Executor` - Safe sandbox for shell command execution (dangerous commands blocked)
+  - `Web Search` - Internet search via SerpAPI (high cost, use sparingly)
+- 🎭 **Role Playing** - Built-in SystemPrompt, responds with "DevOps Expert" persona
+- 📄 **RAG (Retrieval-Augmented Generation)** - Upload documents to build vector store, answer questions based on document content
 
-## Key Features
+**Tech Stack:**
+- Spring Boot 3.5 + Spring AI 1.1.2
+- MyBatis-Plus + MySQL (session persistence)
+- Ollama local model (qwen3.5:0.8b)
+- Redis (vector storage)
+- SerpAPI (web search)
 
-### Demo Module
+---
 
-1. **Basic Chat Functionality** - Supports both synchronous and streaming conversations
-2. **Intelligent Customer Service** - Integrated with Alibaba Qwen for course inquiries and bookings
-3. **Game Interaction** - Interactive game powered by OpenAI
-4. **PDF Document Q&A** - Intelligent Q&A for PDF documents using RAG (Retrieval-Augmented Generation)
-5. **Chat History Management** - Supports persistence and retrieval of conversation history
+### view
 
-### My-Agent Module
+Frontend interface (Vue 3), containing 5 functional pages:
 
-1. **Chat Agent** - Basic conversational functionality
-2. **Tool Calling** - Supports AI tool invocation (e.g., retrieving system information)
-3. **RAG Demonstration** - Example of document retrieval-augmented generation
-4. **Battle Agent** - Multi-agent interaction demonstration
+| Component | Description |
+|-----------|-------------|
+| MainPage | Main page |
+| FuntctionOne | Page 1 (function entry) |
+| FuntctionTwo | Page 2 |
+| FuntctionThree | Page 3 |
+| FuntctionFour | Page 4 |
 
-## Technology Stack
+**Tech Stack:**
+- Vue 3 + Vue Router
+- Element Plus UI
+- marked (Markdown rendering)
+- DOMPurify (XSS protection)
+- SSE streaming response
 
-- **Backend Framework**: Spring Boot
-- **AI Framework**: Spring AI
-- **ORM**: MyBatis-Plus
-- **Vector Storage**: SimpleVectorStore
-- **Frontend**: Vue.js + TypeScript
-- **PDF Processing**: Built-in PDF parsing and vectorization
+---
 
-## Quick Start
+## 🚀 Quick Start
 
 ### Prerequisites
 
 - JDK 17+
 - Maven 3.6+
-- Node.js 16+ (for frontend)
-- MySQL (optional, for data persistence)
+- Node.js 16+
+- MySQL 8.0+
+- Redis 7.0+
+- Ollama (local model service)
 
-### Configuration
+### 1. Start Ollama
 
-Configure API keys in `application.yml`:
+```bash
+# Install ollama (macOS)
+brew install ollama
+
+# Pull models
+ollama pull qwen3.5:0.8b
+ollama pull qwen3-embedding:0.6b
+
+# Start service (default port 11434)
+ollama serve
+```
+
+### 2. Start Redis
+
+```bash
+# macOS
+brew services start redis
+
+# Verify
+redis-cli ping
+# → PONG
+```
+
+### 3. Initialize Database
+
+```bash
+# Create database
+mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS \`my-agent\` DEFAULT CHARACTER SET utf8mb4;"
+
+# Run initialization script
+mysql -u root -p my-agent < init.sql
+```
+
+### 4. Configure my-agent
+
+Edit `my-agent/src/main/resources/application.yml`:
 
 ```yaml
 spring:
   ai:
-    openai:
-      api-key: your-openai-api-key
     ollama:
       base-url: http://localhost:11434
+      chat:
+        model: qwen3.5:0.8b
+      embedding:
+        model: qwen3-embedding:0.6b
+
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/my-agent
+    username: root
+    password: root
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+serpApi:
+  api_key: your-serpapi-key  # Apply at serpapi.com
+  engine: baidu
 ```
 
-### Running the Project
+### 5. Start Backend
 
-1. Clone the project
 ```bash
-git clone https://gitee.com/dodayum/learn-spring-ai.git
-cd learn-spring-ai
-```
-
-2. Initialize the database (optional)
-```bash
-mysql -u root -p < init.sql
-```
-
-3. Start the backend service
-```bash
-cd demo
+cd my-agent
 mvn spring-boot:run
+# Or run MyAgentApplication.java directly
 ```
 
-4. Start the frontend (optional)
+### 6. Start Frontend
+
 ```bash
-cd spring-ai-protal
+cd view
 npm install
-npm run dev
+npm run serve
+# Visit http://localhost:8080
 ```
 
-## API Endpoints
+---
 
-### Chat Endpoint
-- `GET /ai/chat/call` - Synchronous chat
-- `GET /ai/chat` - Streaming chat
+## 📡 API Documentation
 
-### Intelligent Customer Service
-- `GET /ai/service` - Customer service chat (supports course queries and bookings)
+### ChatAgentController
 
-### PDF Q&A
-- `POST /ai/pdf/upload/{chatId}` - Upload PDF file
-- `GET /ai/pdf/chat` - PDF document Q&A
+**Base Path:** `/chat/agent`
 
-### Chat History
-- `GET /ai/history/{type}` - Retrieve list of chat sessions
-- `GET /ai/history/{type}/{chatId}` - Retrieve message history for a specific session
+---
 
-## Features
+#### POST `/chat/agent/default`
 
-- ✅ Multi-model support (OpenAI, Ollama, Alibaba Qwen)
-- ✅ Streaming response output
-- ✅ Conversation memory management
-- ✅ Tool calling (Function Calling)
-- ✅ RAG-based document Q&A
-- ✅ Vector storage and retrieval
-- ✅ Cross-origin support
+Streaming chat (SSE)
 
-## License
+**Request Body:**
+```json
+{
+  "text": "Query system information",
+  "conversationId": "Optional, auto-generates UUID if not provided"
+}
+```
 
-This project is licensed under an open-source license. See the [LICENSE](LICENSE) file for details.
+**Response:** SSE stream, format:
+```
+data: {"conversationId":"xxx","content":"content chunk"}
+data: [DONE]
+```
 
-## References
+---
 
-- [Spring AI Official Documentation](https://docs.spring.io/spring-ai/reference/)
-- [Ollama Official Website](https://ollama.ai/)
-- [Alibaba Qwen](https://tongyi.aliyun.com/)
+#### POST `/chat/agent/call`
+
+Synchronous chat (non-streaming)
+
+**Request Body:**
+```json
+{
+  "text": "Query system information",
+  "conversationId": "Optional"
+}
+```
+
+**Response:**
+```json
+"AI response content"
+```
+
+---
+
+### RagController
+
+**Base Path:** `/chat/rag`
+
+---
+
+#### POST `/chat/rag/buildVector`
+
+Upload document and build vector store
+
+**Request:** `multipart/form-data`
+- `file`: Text file
+
+**Response:**
+```json
+"Vectorization complete"
+```
+
+---
+
+#### POST `/chat/rag/ask`
+
+RAG-based streaming chat
+
+**Request:** `multipart/form-data`
+- `request`: User question
+- `conversationId`: Optional, session ID
+
+**Response:** SSE stream (same as `/chat/agent/default`)
+
+---
+
+## 📁 Project Structure
+
+```
+learn-spring-ai/
+├── my-agent/                    # Backend Agent service
+│   └── src/main/java/com/dodayum/
+│       ├── MyAgentApplication.java          # Main class
+│       ├── controller/
+│       │   ├── ChatAgentController.java     # Agent chat endpoints
+│       │   └── RagController.java           # RAG endpoints
+│       ├── config/
+│       │   ├── ModelConfig.java             # Model configuration
+│       │   └── MvcConfiguration.java        # MVC configuration
+│       ├── service/
+│       │   ├── MyChatMemoryService.java     # Session memory service
+│       │   ├── AgentMessageService.java     # Message storage service
+│       │   └── ToolMessageLogService.java   # Tool call log service
+│       ├── tools/
+│       │   └── SystemTools.java             # Tool classes (3 tools)
+│       ├── entity/
+│       │   ├── AgentMessage.java            # Message entity
+│       │   └── ToolMessageLog.java          # Tool log entity
+│       ├── mapper/
+│       │   ├── AgentMessageMapper.java      # Message mapper
+│       │   └── ToolMessageLogMapper.java    # Tool log mapper
+│       ├── aspect/
+│       │   └── AgentToolAspect.java        # Tool call aspect
+│       └── constants/
+│           └── SystemPrompt.java            # System Prompt
+│
+├── view/                       # Frontend interface
+│   └── src/
+│       ├── App.vue
+│       ├── views/Home.vue
+│       ├── components/
+│       │   ├── MainPage.vue
+│       │   ├── FuntctionOne.vue
+│       │   ├── FuntctionTwo.vue
+│       │   ├── FuntctionThree.vue
+│       │   └── FuntctionFour.vue
+│       ├── router/index.js
+│       └── composables/
+│           └── useStream.js                 # SSE stream handling
+│
+└── init.sql                    # Database initialization script
+```
+
+---
+
+## ⚠️ Notes
+
+1. **SerpAPI is a paid service**, high cost, only use when explicitly requested by user
+2. **Shell executor has security restrictions**, dangerous commands (rm, mv, dd, chmod, etc.) are blocked
+3. **RAG functionality depends on Redis**, ensure Redis service is running
+4. **Vector embedding model** needs to be pulled separately: `ollama pull qwen3-embedding:0.6b`
+
+---
+
+## 🔧 Development
+
+### Local Development
+
+```bash
+# Install dependencies
+cd my-agent && mvn install
+
+# Run tests
+mvn test
+
+# Package
+mvn package -DskipTests
+```
+
+### Logging Configuration
+
+Already configured in `application.yml`:
+
+```yaml
+logging:
+  level:
+    org:
+      springframework.ai.chat.client.advisor: debug
+      springframework.ai.tool: debug
+      com.dodayum: debug
+```
