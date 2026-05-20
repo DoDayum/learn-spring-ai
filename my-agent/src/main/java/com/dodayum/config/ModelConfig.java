@@ -10,10 +10,12 @@ import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvi
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.ollama.OllamaEmbeddingModel;
 import org.springframework.ai.vectorstore.SearchRequest;
-import org.springframework.ai.vectorstore.SimpleVectorStore;
 import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.ai.vectorstore.redis.RedisVectorStore;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import redis.clients.jedis.JedisPooled;
 
 @Configuration
 public class ModelConfig {
@@ -39,9 +41,21 @@ public class ModelConfig {
                 ).build();
     }
 
+    @Value("${spring.data.redis.host}")
+    private String redisHost;
+    @Value("${spring.data.redis.port}")
+    private int redisPort;
+
     @Bean
-    public VectorStore vectorStore(OllamaEmbeddingModel embeddingModel) {
-        return SimpleVectorStore.builder(embeddingModel).build();
+    public RedisVectorStore vectorStore(OllamaEmbeddingModel embeddingModel) {
+        JedisPooled jedisPooled = new JedisPooled(redisHost, redisPort);
+
+//        return SimpleVectorStore.builder(embeddingModel).build();
+        return RedisVectorStore.builder(jedisPooled, embeddingModel)
+                .indexName("spring-ai-index")
+                .prefix("doc:")
+                .initializeSchema(Boolean.TRUE)
+                .build();
     }
 
     @Bean
@@ -52,12 +66,12 @@ public class ModelConfig {
                         new SimpleLoggerAdvisor(),
                         MessageChatMemoryAdvisor.builder(chatMemory).build(),
                         QuestionAnswerAdvisor.builder(vectorStore)
-                                .searchRequest(SearchRequest.builder()
+                                .searchRequest(
+                                        SearchRequest.builder()
                                         .similarityThreshold(0.6)
                                         .topK(1)
                                         .build()
-                                ).build()
-                ).build();
+                                ).build()).build();
     }
 
 }

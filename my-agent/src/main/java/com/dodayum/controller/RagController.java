@@ -51,7 +51,8 @@ public class RagController {
     }
 
     @PostMapping("/ask")
-    public Flux<String> ask(@RequestParam("request") String request, @RequestParam("conversationId") String conversationId) {
+    public Flux<String> ask(@RequestParam("request") String request,
+                            @RequestParam(name = "conversationId",required = false) String conversationId) {
         if (StringUtils.isBlank(conversationId)) {
             conversationId = UUID.randomUUID().toString();
         }

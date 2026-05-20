@@ -28,6 +28,12 @@
     </build>
 
     <dependencies>
+        <!-- 强制使用高版本 Gson，解决 Strictness 找不到的问题 -->
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+            <version>2.11.0</version> <!-- 推荐使用 2.10.1 以上的最新稳定版 -->
+        </dependency>
         <!--=============================================================================================-->
         <!-- spring boot的 -->
         <!--=============================================================================================-->
@@ -63,6 +69,10 @@
             <groupId>org.springframework.ai</groupId>
             <artifactId>spring-ai-advisors-vector-store</artifactId>
         </dependency>
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-vector-store-redis</artifactId>
+        </dependency>
 
         <!--=============================================================================================-->
         <!-- 数据库的 -->
@@ -76,6 +86,17 @@
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
             <version>3.5.10.1</version>
+        </dependency>
+        <dependency>
+            <groupId>redis.clients</groupId>
+            <artifactId>jedis</artifactId>
+            <version>5.1.0</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-api</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <!--=============================================================================================-->
